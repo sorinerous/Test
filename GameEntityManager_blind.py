@@ -30,9 +30,11 @@ class Entity:
 class EntityManager:
     def __init__(self):
         self.entities = []
+        self._next_id = 0
 
     def create_entity(self):
-        entity_id = len(self.entities)
+        entity_id = self._next_id
+        self._next_id += 1
         entity = Entity(entity_id)
         entity.manager = self 
         self.entities.append(entity)
@@ -41,7 +43,7 @@ class EntityManager:
     def update(self):
         print(f"Updating {len(self.entities)} entities...")
         
-        for entity in self.entities:
+        for entity in self.entities[:]:
             health = entity.get_component(HealthComponent)
             
             if health and health.hp <= 0:
@@ -53,7 +55,10 @@ class EntityManager:
     def _sync_positions(self):
         for entity in self.entities:
             pos = entity.get_component(PositionComponent)
-            print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            if pos:
+                print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            else:
+                print(f"Entity {entity.id} has no position.")
 
 if __name__ == "__main__":
     em = EntityManager()
