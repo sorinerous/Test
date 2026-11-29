@@ -41,7 +41,7 @@ class EntityManager:
     def update(self):
         print(f"Updating {len(self.entities)} entities...")
         
-        # FIX BUG-01: Iterate over a copy of the list to avoid skipping elements when removing
+        # FIX: Iterate over a copy of the list to avoid skipping elements
         for entity in self.entities[:]:
             health = entity.get_component(HealthComponent)
             
@@ -54,11 +54,11 @@ class EntityManager:
     def _sync_positions(self):
         for entity in self.entities:
             pos = entity.get_component(PositionComponent)
-            # FIX BUG-02: Check for None to avoid AttributeError
+            # FIX: Check if pos exists before accessing attributes
             if pos:
                 print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
             else:
-                print(f"Entity {entity.id} has no position component.")
+                print(f"Entity {entity.id} has no position.")
 
 if __name__ == "__main__":
     em = EntityManager()
@@ -84,5 +84,6 @@ if __name__ == "__main__":
 
     try:
         em.update()
+        print("Update completed successfully!")
     except Exception as e:
         print(f"CRASH DETECTED: {e}")
