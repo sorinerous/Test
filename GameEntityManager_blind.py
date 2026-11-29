@@ -1,4 +1,5 @@
 import time
+import weakref
 
 class Component:
     def __init__(self, name):
@@ -19,7 +20,15 @@ class Entity:
     def __init__(self, entity_id):
         self.id = entity_id
         self.components = {}
-        self.manager = None 
+        self._manager = None 
+
+    @property
+    def manager(self):
+        return self._manager() if self._manager is not None else None
+
+    @manager.setter
+    def manager(self, value):
+        self._manager = weakref.ref(value) if value is not None else None
 
     def add_component(self, component):
         self.components[type(component)] = component
@@ -41,21 +50,27 @@ class EntityManager:
     def update(self):
         print(f"Updating {len(self.entities)} entities...")
         
+        to_remove = []
         for entity in self.entities:
             health = entity.get_component(HealthComponent)
-            
             if health and health.hp <= 0:
                 print(f"Entity {entity.id} died. Removing...")
-                self.entities.remove(entity) 
+                to_remove.append(entity)
+        
+        for entity in to_remove:
+            self.entities.remove(entity)
 
         self._sync_positions()
 
     def _sync_positions(self):
         for entity in self.entities:
             pos = entity.get_component(PositionComponent)
-            print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            if pos:
+                print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            else:
+                print(f"Entity {entity.id} has no position.")
 
-if __name__ == "__main__":
+if __name__ == \"__main__\":
     em = EntityManager()
 
     e0 = em.create_entity()
@@ -80,4 +95,4 @@ if __name__ == "__main__":
     try:
         em.update()
     except Exception as e:
-        print(f"CRASH DETECTED: {e}")
+        print(f\"CRASH DETECTED: {e}\")
