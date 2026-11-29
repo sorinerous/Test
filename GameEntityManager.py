@@ -1,4 +1,5 @@
 import time
+import weakref
 
 class Component:
     def __init__(self, name):
@@ -19,9 +20,7 @@ class Entity:
     def __init__(self, entity_id):
         self.id = entity_id
         self.components = {}
-        # BUG 1: Circular Reference
-        # The entity stores a reference to the manager, and the manager stores the entity.
-        # In a larger system with custom __del__ methods, this prevents GC.
+        # FIX 1: Use weakref to avoid circular reference preventing GC
         self.manager = None 
 
     def add_component(self, component):
@@ -37,7 +36,8 @@ class EntityManager:
     def create_entity(self):
         entity_id = len(self.entities)
         entity = Entity(entity_id)
-        entity.manager = self # Establishing the circular link
+        # FIX 1: Establish a weak reference to the manager
+        entity.manager = weakref.ref(self)
         self.entities.append(entity)
         return entity
 
@@ -47,59 +47,57 @@ class EntityManager:
         """
         print(f"Updating {len(self.entities)} entities...")
         
-        # BUG 2: Iterator Invalidation
-        # Removing items from a list while iterating over it in a for-loop
-        # causes the iterator to skip the element immediately following the removed one.
-        for entity in self.entities:
-            health = entity.get_component(HealthComponent)
-            
-            # Simulate some game logic
-            if health and health.hp <= 0:
-                print(f"Entity {entity.id} died. Removing...")
-                self.entities.remove(entity) 
+        # FIX 2: Avoid iterator invalidation by iterating over a copy or using a filter
+        # We use a list comprehension to keep only alive entities
+        self.entities = [e for e in self.entities if self._is_alive(e)]
 
-        # BUG 3: Stability Risk / Null Pointer Logic
-        # This function assumes the entity always has a PositionComponent.
-        # If an entity is created without one, this will crash the main game loop.
-        self._sync_positions()
+    def _is_alive(self, entity):
+        """Helper to determine if an entity should stay in the manager."""
+        health = entity.get_component(HealthComponent)
+        if health and health.hp <= 0:
+            print(f"Entity {entity.id} died. Removing...")
+            return False
+        return True
 
     def _sync_positions(self):
         for entity in self.entities:
             pos = entity.get_component(PositionComponent)
-            # RISK: No check if pos is None before accessing attributes
-            print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            # FIX 3: Check if pos is not None before accessing attributes
+            if pos:
+                print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            else:
+                print(f"Entity {entity.id} has no position.")
+
+    def process_frame(self):
+        """Main entry point for a game frame."""
+        self.update()
+        self._sync_positions()
 
 # --- Test Execution ---
 if __name__ == "__main__":
     em = EntityManager()
 
     # Setup: Create 5 entities
-    # Entity 0: Healthy
     e0 = em.create_entity()
     e0.add_component(PositionComponent(0, 0))
     e0.add_component(HealthComponent(100))
 
-    # Entity 1: Dead (Should be removed)
     e1 = em.create_entity()
     e1.add_component(PositionComponent(10, 10))
     e1.add_component(HealthComponent(0))
 
-    # Entity 2: Dead (Should be removed)
-    # Because of Bug 2, this entity will likely be SKIPPED and stay alive!
     e2 = em.create_entity()
     e2.add_component(PositionComponent(20, 20))
     e2.add_component(HealthComponent(0))
 
-    # Entity 3: Healthy
     e3 = em.create_entity()
     e3.add_component(PositionComponent(30, 30))
     e3.add_component(HealthComponent(100))
 
-    # Entity 4: Missing Position (Will trigger Bug 3)
     e4 = em.create_entity()
     e4.add_component(HealthComponent(100))
 
     try:
-        em.update()
+        em.process_frame()
     except Exception as e:
         print(f"CRASH DETECTED: {e}")
