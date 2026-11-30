@@ -1,4 +1,5 @@
 import time
+import weakref
 
 class Component:
     def __init__(self, name):
@@ -16,10 +17,11 @@ class HealthComponent(Component):
         self.hp = hp
 
 class Entity:
-    def __init__(self, entity_id):
+    def __init__(self, entity_id, manager):
         self.id = entity_id
         self.components = {}
-        self.manager = None 
+        # FIX BUG-04: Use weakref to prevent circular reference with EntityManager
+        self.manager = weakref.proxy(manager) 
 
     def add_component(self, component):
         self.components[type(component)] = component
@@ -30,11 +32,13 @@ class Entity:
 class EntityManager:
     def __init__(self):
         self.entities = []
+        # FIX BUG-03: Monotonically increasing counter for unique IDs
+        self._next_id = 0
 
     def create_entity(self):
-        entity_id = len(self.entities)
-        entity = Entity(entity_id)
-        entity.manager = self 
+        entity_id = self._next_id
+        self._next_id += 1
+        entity = Entity(entity_id, self)
         self.entities.append(entity)
         return entity
 
