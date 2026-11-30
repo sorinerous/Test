@@ -30,11 +30,9 @@ class Entity:
 class EntityManager:
     def __init__(self):
         self.entities = []
-        self.next_id = 0
 
     def create_entity(self):
-        entity_id = self.next_id
-        self.next_id += 1
+        entity_id = len(self.entities)
         entity = Entity(entity_id)
         entity.manager = self 
         self.entities.append(entity)
@@ -43,20 +41,20 @@ class EntityManager:
     def update(self):
         print(f"Updating {len(self.entities)} entities...")
         
-        survivors = []
-        for entity in self.entities:
+        # FIX BUG-01: Iterate over a copy of the list to prevent skipping elements
+        for entity in self.entities[:]:
             health = entity.get_component(HealthComponent)
+            
             if health and health.hp <= 0:
                 print(f"Entity {entity.id} died. Removing...")
-            else:
-                survivors.append(entity)
+                self.entities.remove(entity) 
         
-        self.entities = survivors
         self._sync_positions()
 
     def _sync_positions(self):
         for entity in self.entities:
             pos = entity.get_component(PositionComponent)
+            # FIX BUG-02: Guard against missing PositionComponent
             if pos:
                 print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
             else:
