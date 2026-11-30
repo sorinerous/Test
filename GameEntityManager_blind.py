@@ -41,19 +41,20 @@ class EntityManager:
     def update(self):
         print(f"Updating {len(self.entities)} entities...")
         
-        for entity in self.entities:
-            health = entity.get_component(HealthComponent)
-            
-            if health and health.hp <= 0:
-                print(f"Entity {entity.id} died. Removing...")
-                self.entities.remove(entity) 
-
+        # FIX BUG-01: Avoid mutating list while iterating.
+        # Filter entities that are alive.
+        self.entities = [e for e in self.entities if not (e.get_component(HealthComponent) and e.get_component(HealthComponent).hp <= 0)]
+        
         self._sync_positions()
 
     def _sync_positions(self):
         for entity in self.entities:
             pos = entity.get_component(PositionComponent)
-            print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            # FIX BUG-02: Check if component exists before accessing attributes.
+            if pos:
+                print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            else:
+                print(f"Entity {entity.id} has no position.")
 
 if __name__ == "__main__":
     em = EntityManager()
