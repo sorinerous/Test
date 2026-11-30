@@ -30,9 +30,11 @@ class Entity:
 class EntityManager:
     def __init__(self):
         self.entities = []
+        self._next_id = 0  # FIX BUG-03: Use a monotonically increasing counter
 
     def create_entity(self):
-        entity_id = len(self.entities)
+        entity_id = self._next_id
+        self._next_id += 1
         entity = Entity(entity_id)
         entity.manager = self 
         self.entities.append(entity)
