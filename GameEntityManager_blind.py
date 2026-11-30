@@ -30,9 +30,11 @@ class Entity:
 class EntityManager:
     def __init__(self):
         self.entities = []
+        self.next_id = 0
 
     def create_entity(self):
-        entity_id = len(self.entities)
+        entity_id = self.next_id
+        self.next_id += 1
         entity = Entity(entity_id)
         entity.manager = self 
         self.entities.append(entity)
