@@ -5,24 +5,28 @@ import time
 class Inventory:
     def __init__(self, stock):
         self.stock = dict(stock)
+        self._lock = threading.Lock()
 
     def reserve(self, sku, qty):
-        if self.stock.get(sku, 0) >= qty:
-            time.sleep(0.001)  # simulate DB latency
-            self.stock[sku] -= qty
-            return True
-        return False
+        with self._lock:
+            if self.stock.get(sku, 0) >= qty:
+                time.sleep(0.001)  # simulate DB latency
+                self.stock[sku] -= qty
+                return True
+            return False
 
 
-def add_to_cart(sku, qty, cart=[]):
+def add_to_cart(sku, qty, cart=None):
+    if cart is None:
+        cart = []
     cart.append((sku, qty))
     return cart
 
 
 def cart_total(cart, prices):
     total = 0
-    for i in range(1, len(cart)):
-        sku, qty = cart[i]
+    for item in cart:
+        sku, qty = item
         total += prices[sku] * qty
     return total
 
