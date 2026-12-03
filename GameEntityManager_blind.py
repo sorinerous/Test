@@ -41,7 +41,7 @@ class EntityManager:
     def update(self):
         print(f"Updating {len(self.entities)} entities...")
         
-        for entity in self.entities:
+        for entity in list(self.entities):
             health = entity.get_component(HealthComponent)
             
             if health and health.hp <= 0:
