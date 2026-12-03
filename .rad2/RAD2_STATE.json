@@ -1,0 +1,27 @@
+{
+  "run_id": "rad2/audit-blind-py",
+  "base_sha": "b864ac168e154197ab93667a0728d6251857be31",
+  "phase": "AUDIT",
+  "iteration": 1,
+  "scope": ["claude higher dificulty_blind.py"],
+  "capability_probe": {
+    "fileRead": true,
+    "processSpawn": false,
+    "network": false
+  },
+  "max_verification_level": "L3",
+  "bugs": [
+    { "id": "BUG-001", "status": "OPEN", "class": "Cache-LRU-Failure", "location": "TTLCache.get", "severity": "MEDIUM" },
+    { "id": "BUG-002", "status": "OPEN", "class": "Deadlock", "location": "transfer", "severity": "HIGH" },
+    { "id": "BUG-003", "status": "OPEN", "class": "Retry-Logic-Error", "location": "retry", "severity": "MEDIUM" },
+    { "id": "BUG-004", "status": "OPEN", "class": "Double-Deduction", "location": "settle", "severity": "CRITICAL" },
+    { "id": "BUG-005", "status": "OPEN", "class": "Closure-Capture-Bug", "location": "build_fee_calculators", "severity": "HIGH" },
+    { "id": "BUG-006", "status": "OPEN", "class": "String-Identity-Check", "location": "summarize", "severity": "MEDIUM" },
+    { "id": "BUG-007", "status": "OPEN", "class": "Generator-Exhaustion", "location": "summarize", "severity": "HIGH" }
+  ],
+  "pof_commands": [],
+  "evidence_paths": [],
+  "files_read": {
+    "claude higher dificulty_blind.py": 83
+  }
+}
