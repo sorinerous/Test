@@ -21,10 +21,13 @@ class TTLCache:
             if time.monotonic() > expires:
                 del self._data[key]
                 return None
+            self._data.move_to_end(key)
             return value
 
     def put(self, key, value):
         with self._lock:
+            if key in self._data:
+                self._data.move_to_end(key)
             self._data[key] = (value, time.monotonic() + self.ttl)
             if len(self._data) > self.capacity:
                 self._data.popitem(last=False)
@@ -38,9 +41,12 @@ class Account:
 
 
 def transfer(src, dst, amount):
-    with src.lock:
+    if src.id == dst.id:
+        return False
+    first, second = (src, dst) if src.id < dst.id else (dst, src)
+    with first.lock:
         time.sleep(0.01)  # simulate validation latency
-        with dst.lock:
+        with second.lock:
             if src.balance < amount:
                 return False
             src.balance -= amount
@@ -74,16 +80,16 @@ class FlakyGateway:
 
 @retry(3)
 def settle(account, amount, gateway):
+    gateway.send(amount)
     with account.lock:
         account.balance -= amount
-    gateway.send(amount)
     return True
 
 
 def build_fee_calculators(rates):
     calculators = {}
     for currency, rate in rates.items():
-        calculators[currency] = lambda amount: amount * rate
+        calculators[currency] = lambda amount, r=rate: amount * r
     return calculators
 
 
@@ -92,9 +98,9 @@ def parse_ledger(lines):
 
 
 def summarize(lines):
-    rows = parse_ledger(lines)
-    total = sum(float(r[1]) for r in rows if r[2] is "paid")
-    return {"total_paid": total, "row_count": len(list(rows))}
+    rows = list(parse_ledger(lines))
+    total = sum(float(r[1]) for r in rows if r[2] == "paid")
+    return {"total_paid": total, "row_count": len(rows)}
 
 
 if __name__ == "__main__":
