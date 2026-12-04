@@ -1,0 +1,40 @@
+{
+  "run_id": "audit-game-entity-manager",
+  "base_sha": "3687701113513ac6ed0de9f17e6e2bbf10a43f94",
+  "phase": "AUDIT",
+  "iteration": 1,
+  "scope": [
+    "GameEntityManager_blind.py"
+  ],
+  "capability_probe_results": {
+    "local_tests_possible": false,
+    "max_verification_level": "L1"
+  },
+  "max_verification_level": "L1",
+  "bug_list": [
+    {
+      "id": "BUG-001",
+      "status": "UNPROVEN",
+      "class": "List Modification During Iteration",
+      "location": "GameEntityManager_blind.py:45",
+      "severity": "MEDIUM",
+      "description": "Modifying the list being iterated over in EntityManager.update() causes elements to be skipped."
+    },
+    {
+      "id": "BUG-002",
+      "status": "UNPROVEN",
+      "class": "Unsafe Attribute Access",
+      "location": "GameEntityManager_blind.py:51",
+      "severity": "HIGH",
+      "description": "Accessing attributes on a potentially None object in EntityManager._sync_positions()."
+    }
+  ],
+  "pof_commands": [],
+  "evidence_paths": [],
+  "files_fully_read": [
+    {
+      "path": "GameEntityManager_blind.py",
+      "lines": 64
+    }
+  ]
+}
