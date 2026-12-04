@@ -1,7 +1,7 @@
 {
   "run_id": "audit-game-entity-manager",
   "base_sha": "3687701113513ac6ed0de9f17e6e2bbf10a43f94",
-  "phase": "AUDIT",
+  "phase": "TEST",
   "iteration": 1,
   "scope": [
     "GameEntityManager_blind.py"
@@ -29,7 +29,9 @@
       "description": "Accessing attributes on a potentially None object in EntityManager._sync_positions()."
     }
   ],
-  "pof_commands": [],
+  "pof_commands": [
+    "python pof.py"
+  ],
   "evidence_paths": [],
   "files_fully_read": [
     {
