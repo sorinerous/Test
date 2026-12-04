@@ -41,19 +41,22 @@ class EntityManager:
     def update(self):
         print(f"Updating {len(self.entities)} entities...")
         
-        for entity in self.entities:
+        # Fixed: Iterate backwards to safely remove items while iterating
+        for i in range(len(self.entities) - 1, -1, -1):
+            entity = self.entities[i]
             health = entity.get_component(HealthComponent)
             
             if health and health.hp <= 0:
                 print(f"Entity {entity.id} died. Removing...")
-                self.entities.remove(entity) 
+                self.entities.pop(i)
 
         self._sync_positions()
 
     def _sync_positions(self):
         for entity in self.entities:
             pos = entity.get_component(PositionComponent)
-            print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
+            if pos:
+                print(f"Entity {entity.id} is at {pos.x}, {pos.y}")
 
 if __name__ == "__main__":
     em = EntityManager()
