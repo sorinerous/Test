@@ -1,7 +1,7 @@
 {
   "run_id": "audit-game-entity-manager",
   "base_sha": "3687701113513ac6ed0de9f17e6e2bbf10a43f94",
-  "phase": "TEST",
+  "phase": "VERIFY",
   "iteration": 1,
   "scope": [
     "GameEntityManager_blind.py"
@@ -14,7 +14,7 @@
   "bug_list": [
     {
       "id": "BUG-001",
-      "status": "UNPROVEN",
+      "status": "FIXED",
       "class": "List Modification During Iteration",
       "location": "GameEntityManager_blind.py:45",
       "severity": "MEDIUM",
@@ -22,7 +22,7 @@
     },
     {
       "id": "BUG-002",
-      "status": "UNPROVEN",
+      "status": "FIXED",
       "class": "Unsafe Attribute Access",
       "location": "GameEntityManager_blind.py:51",
       "severity": "HIGH",
